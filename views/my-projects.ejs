@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Projects</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f9f9f9; }
+        .project-card { background-color: #fff; border: 1px solid #ddd; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body class="pb-5">
+    <%- include('partials/navbar') %>
+
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="mb-0">My Open Projects</h2>
+            <a href="/project/create" class="btn btn-primary">Create New Project</a>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 g-4">
+            <% if (projects && projects.length > 0) { %>
+                <% projects.forEach(project => { %>
+                    <div class="col">
+                        <div class="project-card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title fw-bold"><%= project.title %></h5>
+                                <h6 class="card-subtitle mb-2 text-muted"><%= project.domain %></h6>
+                                <p class="card-text"><%= project.desc %></p>
+                                <p class="card-text"><small class="fw-bold">Skills: <%= (project.skills_req && typeof project.skills_req.join === 'function') ? project.skills_req.join(', ') : (project.skills_req || 'None specified') %></small></p>
+                                
+                                <h6 class="mt-3">Applicants (<%= project.applicants.length %>)</h6>
+                                <% if (project.applicants.length > 0) { %>
+                                    <ul class="list-group list-group-flush">
+                                        <% project.applicants.forEach(app => { %>
+                                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                <%= app.user.name || app.user.email %>
+                                                <small class="text-muted"><%= new Date(app.appliedAt).toLocaleDateString() %></small>
+                                            </li>
+                                        <% }) %>
+                                    </ul>
+                                <% } else { %>
+                                    <p class="text-muted small">No new applicants in the last 3 days.</p>
+                                <% } %>
+                            </div>
+                            <div class="card-footer bg-white border-0 pt-0 pb-3">
+                                <a href="/project/<%= project._id %>/applicants" class="btn btn-outline-primary w-100">View All Applicants</a>
+                            </div>
+                        </div>
+                    </div>
+                <% }) %>
+            <% } else { %>
+                <div class="col-12">
+                    <div class="text-center p-5 bg-white rounded-3 shadow-sm">
+                        <h4>You have no open projects.</h4>
+                        <p class="text-muted">Why not create one?</p>
+                        <a href="/project/create" class="btn btn-primary">Create a Project</a>
+                    </div>
+                </div>
+            <% } %>
+        </div>
+    </div>
+</body>
+</html>
